@@ -75,7 +75,7 @@ configs:
 
 Klam is one easy-to-use Urdu dataset in a single normalized JSONL.GZ format. It brings together the project's approved, pinned sources and removes duplicate records with the same normalized text, task, and label. Every row includes its source, source version, license, attribution, and review status.
 
-The release includes rights-cleared Urdu text from Dakshina (including word and sentence transliterations), Urdu Wikisource works tagged PD-old, Urdu Wikipedia, UCI Roman Urdu sentiment datasets, AI4Bharat Sangraha verified Urdu, and a CC0 Ghalib transcription. Klam preserves the applicable source terms: licenses can differ by row. See `klam-original/DATASET_CARD.md` and `klam-original/SOURCES.md` for actual release counts, source details, and license summaries.
+The release combines pinned inputs with source-level rights evidence, including text from Dakshina (including word and sentence transliterations), Urdu Wikisource works tagged PD-old, Urdu Wikipedia, UCI Roman Urdu sentiment datasets, AI4Bharat’s upstream Sangraha `verified/urd` partition, and a CC0 Ghalib transcription. Klam preserves the applicable source terms: licenses can differ by row. See `klam-original/DATASET_CARD.md` and `klam-original/SOURCES.md` for actual release counts, source details, and license summaries.
 
 No automated filter counts as native-speaker review. Records without reviewer evidence are marked `unreviewed`.
 
@@ -95,6 +95,20 @@ The release also includes Tatoeba Urdu sentences with author attribution and
 Wikivoyage Urdu phrases paired with the source's Latin-script pronunciation
 guides (`label=phrase`). These guides retain the source spelling and stress
 notation.
+
+## Quality, provenance, and intended use
+
+Klam is a mixed-source corpus for language research and experimentation. For Pakistani school assessment materials, select modern sources, screen passages for regional suitability and rights, and have an educator review the generated questions and answers. The corpus has no reliable document-level region or topic labels. A place name alone does not establish dialect. Filter out `urwikisource-pd-old` when building modern spelling statistics.
+
+The November corpus release has **6,022,654 train**, **40,316 validation**, and **15,253 test** records. Sangraha accounts for **4,867,774 of 6,078,223 records (80.1%)**. These are record counts. Published token totals count whitespace-separated units, which depend on spelling and spacing choices and differ from tokenizer counts.
+
+“Verified” in Sangraha source IDs refers to the upstream partition name. Klam’s importer accepted fastText `lid.176` Urdu predictions at confidence **0.70** or above. Arabic quotations, OCR artifacts, boilerplate and mixed-script text can still occur. The upstream CC BY 4.0 declaration does not by itself establish rights for each original webpage or scanned book. Copyright notices and unclear provenance warrant per-item review. Retain source attribution and license metadata. See the [Creative Commons collection guidance](https://creativecommons.org/faq/#if-i-create-a-collection-that-includes-a-work-offered-under-a-cc-license-which-licenses-may-i-choose-for-the-collection) for the distinction between collections and adaptations.
+
+Klam checks exact normalized text across sources subject to task and label identity. Near-duplicates, partial quotations and overlap between training material and Wikipedia-derived evaluation prompts can remain. Before making an assessment benchmark, audit overlap across releases and splits, including Dakshina and Sangraha web text against Wikipedia. Inspect sentence boundaries, punctuation spacing, mixed digit forms, ZWNJ and diacritics in a derived copy. Keep the original text for provenance.
+
+For Urdu-script passages, select `task == "text"` and `script == "Arabic"`. Roman Urdu sentiment uses `script == "Latin"` (`ur-Latn`), with source-specific labels. Keep it separate from passage generation and review label quality before training.
+
+Pin a Hugging Face commit SHA for reproducibility and cite Klam plus the original sources used. Use the [quality audit script](https://github.com/DaniyalMusadiq1/open-urdu-datasets/blob/main/scripts/audit_klam_quality.py) on selected JSONL or JSONL.GZ shards to report screening flags and source counts. Raw Sangraha ingestion shards contain confidence and source type fields. The normalized Klam release may omit them.
 
 ## Load Klam
 
