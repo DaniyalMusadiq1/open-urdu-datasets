@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 
 FILES = (
@@ -47,7 +48,7 @@ def main():
     sha = os.environ.get("GITHUB_SHA")
     if not token or not sha or len(sha) != 40:
         raise SystemExit("HF_TOKEN and a full GITHUB_SHA are required")
-    from huggingface_hub import CommitOperationAdd, HfApi
+    from huggingface_hub import CommitOperationAdd, CommitOperationDelete, HfApi
 
     operations = []
     entries = []
@@ -159,6 +160,18 @@ def main():
     parent = api.repo_info(repo_id=repo_id, repo_type="dataset").sha
     if not parent:
         raise RuntimeError("Could not determine the current Hugging Face revision")
+    for release in new_releases:
+        remote = release["remote"]
+        shard_pattern = re.compile(
+            rf"{re.escape(remote)}/data/(train|validation|test)/klam-\d+\.jsonl\.gz"
+        )
+        expected = {f"{remote}/{name}" for name in release["files"]}
+        hosted = api.list_repo_files(repo_id=repo_id, repo_type="dataset", revision=parent)
+        operations.extend(
+            CommitOperationDelete(path_in_repo=path)
+            for path in hosted
+            if shard_pattern.fullmatch(path) and path not in expected
+        )
     result = api.create_commit(repo_id=repo_id, repo_type="dataset",
                                operations=operations, parent_commit=parent,
                                commit_message=f"Sync GitHub metadata {sha[:12]}")

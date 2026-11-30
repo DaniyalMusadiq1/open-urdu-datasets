@@ -311,6 +311,21 @@ def build(output, phase2_root=PHASE2_ROOT, cleanup_phase2_inputs=False):
                 for line in stream:
                     row = adapt_source_row(source_id, json.loads(line), sources[source_id])
                     extra_digests.add(dedup_key(row)[0])
+    pair_source = "dakshina-urdu-sentence-pairs"
+    eval_limit = 250
+    held_out = {}
+    for source_id, path, _, _ in inputs:
+        if source_id != pair_source:
+            continue
+        with gzip.open(path, "rt", encoding="utf-8") as stream:
+            for line in stream:
+                row = json.loads(line)
+                if max(len(row["text"].split()), len(row["paired_text"].split())) <= eval_limit:
+                    digest = sha256_bytes(canonical(row["text"]).encode("utf-8"))
+                    if digest not in held_out or row["split"] == "test":
+                        held_out[digest] = row["split"]
+    evaluation_exclusions = {"over_length": 0, "duplicate_prompt": 0, "train_overlap": {}}
+    emitted_eval = set()
     seen_path = output / ".dedup.sqlite3"
     seen_db = sqlite3.connect(seen_path)
     seen_db.execute("PRAGMA journal_mode=OFF")
@@ -337,6 +352,20 @@ def build(output, phase2_root=PHASE2_ROOT, cleanup_phase2_inputs=False):
                 source_row = json.loads(line)
                 row = adapt_source_row(source_id, source_row, sources[source_id])
                 file_read += 1
+                if source_id == pair_source or row["split"] == "train":
+                    prompt_digest = sha256_bytes(canonical(row["text"]).encode("utf-8"))
+                    if source_id == pair_source:
+                        if max(len(row["text"].split()), len(row["paired_text"].split())) > eval_limit:
+                            evaluation_exclusions["over_length"] += 1
+                            continue
+                        if held_out[prompt_digest] != row["split"] or prompt_digest in emitted_eval:
+                            evaluation_exclusions["duplicate_prompt"] += 1
+                            continue
+                        emitted_eval.add(prompt_digest)
+                    elif prompt_digest in held_out:
+                        overlaps = evaluation_exclusions["train_overlap"]
+                        overlaps[source_id] = overlaps.get(source_id, 0) + 1
+                        continue
                 key = dedup_key(row)
                 digest = key[0]
                 if source_id in EXTRA_SOURCES and digest not in extra_digests:
@@ -405,6 +434,8 @@ def build(output, phase2_root=PHASE2_ROOT, cleanup_phase2_inputs=False):
         "paired_whitespace_delimited_tokens": paired_token_count,
         "task_record_counts": records_by_task,
         "split_record_counts": split_counts,
+        "dakshina_evaluation_max_whitespace_units_per_side": eval_limit,
+        "dakshina_evaluation_exclusions": evaluation_exclusions,
         "human_reviewed_records": reviewed_count,
         "review_status": "mixed" if 0 < reviewed_count < record_count else (
             "human_reviewed" if reviewed_count == record_count else "unreviewed"),

@@ -23,6 +23,14 @@ Preparation and publishing run as separate jobs. If publishing fails, retry the 
 
 **One-time maintainer setup:** Create a Hugging Face token with write access to this dataset. In GitHub repository Settings > Secrets and variables > Actions, set the repository secret `HF_TOKEN`. Never commit or paste the token. The dataset repository must already exist. The workflow uses a concurrency group to prevent overlapping sync runs.
 
+## Full corpus release checklist
+
+Use `scripts/build_phase2_release.py` to prepare pinned source inputs, `scripts/build_klam_release.py` to package the normalized corpus, and `scripts/validate_klam_release.py` to verify the release. The Hugging Face workflow runs these steps through `prepare-only` before a release is approved.
+
+Compare the prepared manifest against the hosted manifest. Review source and split counts, Dakshina evaluation exclusions, and samples from the corrected attribution links. Confirm the Sangraha inputs used the updated language and PDF filters. Then use `publish-cached` on the same inputs and verify the published manifest and viewer. The full corpus publish removes superseded Klam data shards in the same commit so the split globs cannot include a stale shard.
+
+The Dakshina evaluation check caps both sides at 250 whitespace-delimited units, gives test prompts precedence over identical validation prompts, and drops exact normalized prompt matches from training. The manifest reports training exclusions per source. This check does not measure near-duplicates or quotations that occur inside longer documents.
+
 ## Using the data
 
 Install `datasets` and load a named configuration from [the Hugging Face dataset](https://huggingface.co/datasets/Daniyal643/open-urdu-datasets). Configuration names, source-specific licenses, counts and review caveats are documented in the root card. Pin a Hugging Face commit revision for reproducible experiments.

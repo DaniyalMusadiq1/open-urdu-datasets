@@ -6,7 +6,13 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
-from scripts.build_klam_release import adapt_source_row, dedup_key, normalize_row, write_shard
+from scripts.build_klam_release import (
+    adapt_source_row,
+    dakshina_revision_url,
+    dedup_key,
+    normalize_row,
+    write_shard,
+)
 from scripts.validate_klam_release import validate
 
 
@@ -131,3 +137,10 @@ def test_release_validator_checks_pair_rows_and_manifest(tmp_path):
     assert result["records"] == 1
     assert result["paired_whitespace_delimited_tokens"] == 2
     assert result["integrity"] == "ok"
+
+
+def test_dakshina_revision_url_fixes_escaped_query_separator():
+    prefix = "https://ur.wikipedia.org/w/index.php?title=Example"
+    assert dakshina_revision_url(prefix + "&amp;oldid=123") == prefix + "&oldid=123"
+    assert dakshina_revision_url(prefix + "&amp%3Boldid=123") == prefix + "&oldid=123"
+    assert dakshina_revision_url(prefix + "&oldid=123") == prefix + "&oldid=123"
