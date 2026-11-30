@@ -6,8 +6,8 @@ import re
 from collections import Counter
 from pathlib import Path
 
-BOILERPLATE = re.compile(r"copyrighted material|all rights reserved|digitized by", re.I)
-PLACEHOLDER = re.compile(r"\b(?:NUM\d*[A-Z]*|\[MASK\]|PLACEHOLDER)\b", re.I)
+BOILERPLATE = re.compile(r"copyrighted material|all rights reserved|digitized by", re.IGNORECASE)
+PLACEHOLDER = re.compile(r"\b(?:NUM\d*[A-Z]*|\[MASK\]|PLACEHOLDER)\b", re.IGNORECASE)
 GLUED_STOP = re.compile(r"۔(?=\w)")
 SPACED_PUNCTUATION = re.compile(r"\s+[،۔]")
 
@@ -60,8 +60,8 @@ def main():
                 try:
                     row = json.loads(line)
                     if not isinstance(row, dict) or not isinstance(row.get("text"), str):
-                        raise ValueError("Expected an object with a text string")
-                except ValueError as error:
+                        raise TypeError("Expected an object with a text string")
+                except (TypeError, ValueError) as error:
                     raise SystemExit(f"{path}:{line_number}: {error}") from error
                 source = row.get("source_id") or "unspecified"
                 source_type = row.get("source_type") or "unknown"

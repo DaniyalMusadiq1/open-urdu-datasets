@@ -97,16 +97,18 @@ def export_release(db, destination, model):
         staged.mkdir()
         counts = {}
         for split in SPLITS:
-            with (ROOT / f"{split}.jsonl").open(encoding="utf-8") as source:
-                with (staged / f"{split}.jsonl").open("w", encoding="utf-8") as output:
-                    count = 0
-                    for line in source:
-                        output.write(line.rstrip("\n") + "\n")
+            with (
+                (ROOT / f"{split}.jsonl").open(encoding="utf-8") as source,
+                (staged / f"{split}.jsonl").open("w", encoding="utf-8") as output,
+            ):
+                count = 0
+                for line in source:
+                    output.write(line.rstrip("\n") + "\n")
+                    count += 1
+                if split == "train":
+                    for (row,) in db.execute("SELECT row FROM candidates ORDER BY rowid"):
+                        output.write(row + "\n")
                         count += 1
-                    if split == "train":
-                        for (row,) in db.execute("SELECT row FROM candidates ORDER BY rowid"):
-                            output.write(row + "\n")
-                            count += 1
             counts[split] = count
         manifest = {
             "counts": counts, "total": sum(counts.values()),
