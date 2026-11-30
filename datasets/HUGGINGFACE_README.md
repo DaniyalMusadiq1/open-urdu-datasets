@@ -73,6 +73,8 @@ configs:
 
 # Klam (کلام)
 
+[GitHub repository](https://github.com/DaniyalMusadiq1/open-urdu-datasets) · [Report an issue](https://github.com/DaniyalMusadiq1/open-urdu-datasets/issues)
+
 Klam is one easy-to-use Urdu dataset in a single normalized JSONL.GZ format. It brings together the project's approved, pinned sources and removes duplicate records with the same normalized text, task, and label. Every row includes its source, source version, license, attribution, and review status.
 
 The release combines pinned inputs with source-level rights evidence, including text from Dakshina (including word and sentence transliterations), Urdu Wikisource works tagged PD-old, Urdu Wikipedia, UCI Roman Urdu sentiment datasets, AI4Bharat’s upstream Sangraha `verified/urd` partition, and a CC0 Ghalib transcription. Klam preserves the applicable source terms: licenses can differ by row. See `klam-original/DATASET_CARD.md` and `klam-original/SOURCES.md` for actual release counts, source details, and license summaries.
