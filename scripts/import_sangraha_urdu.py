@@ -40,6 +40,9 @@ SOURCE_FILES = {
 for _shard_number in range(2, 27):
     SOURCE_FILES[f"verified/urd/data-{_shard_number}.parquet"] = None
 LID_MODEL_SHA256 = "8f3472cfe8738a7b6099e8e999c3cbfae0dcd15696aac7d7738a8039db603e83"
+RIGHTS_NOTICE = re.compile(r"copyrighted material|all rights reserved|digitized by", re.IGNORECASE)
+PLACEHOLDER = re.compile(r"\bNUM[A-Z0-9]+\b", re.IGNORECASE)
+ASCII_LETTER = re.compile(r"[A-Za-z]")
 EMAIL = re.compile(r"(?i)[\w.+-]+@[\w.-]+\.[a-z]{2,}")
 
 
@@ -94,7 +97,7 @@ def write_shard(out, index, batch):
 
 
 def build(parquet, lid_model, out, existing_root=Path("datasets"),
-          shard_records=3000, min_lid_confidence=0.70, classify_chars=5000,
+          shard_records=3000, min_lid_confidence=0.85, classify_chars=5000,
           source_path=SOURCE_PATH, source_revision=SOURCE_REVISION,
           source_sha256=None, *, existing_index=None):
     parquet, lid_model, out = Path(parquet), Path(lid_model), Path(out)
@@ -125,6 +128,13 @@ def build(parquet, lid_model, out, existing_root=Path("datasets"),
         for row in record.to_pylist():
             counts["source_rows_read"] += 1
             text = row.get("text") or ""
+            source_type = str(row.get("type") or "unknown")
+            if source_type.strip().casefold() == "pdf":
+                rejected["pdf_pending_rights_and_ocr_review"] += 1
+                continue
+            if RIGHTS_NOTICE.search(text) or PLACEHOLDER.search(text):
+                rejected["rights_notice_or_placeholder"] += 1
+                continue
             canonical_text = canonical(text)
             letters = sum(ch.isalpha() for ch in canonical_text) if len(canonical_text) >= 100 else 0
             if letters < 40:
@@ -136,6 +146,9 @@ def build(parquet, lid_model, out, existing_root=Path("datasets"),
                 continue
             if EMAIL.search(canonical_text):
                 rejected["email_pattern_triage"] += 1
+                continue
+            if len(ASCII_LETTER.findall(canonical_text)) / letters >= 0.20:
+                rejected["high_ascii_letter_share"] += 1
                 continue
             classifier_input = canonical_text[:classify_chars]
             labels, probabilities = model.predict(classifier_input, k=1)
@@ -160,7 +173,7 @@ def build(parquet, lid_model, out, existing_root=Path("datasets"),
                 "source_revision": source_revision,
                 "source_file": source_path,
                 "source_doc_id": str(row.get("doc_id") or ""),
-                "source_type": str(row.get("type") or "unknown"),
+                "source_type": source_type,
                 "source_url": "https://huggingface.co/datasets/ai4bharat/sangraha",
                 "license": "CC-BY-4.0",
                 "language_id": "fastText lid.176:ur",
@@ -219,7 +232,7 @@ def main():
     parser.add_argument("out")
     parser.add_argument("--existing-root", default="datasets")
     parser.add_argument("--shard-records", type=int, default=3000)
-    parser.add_argument("--min-lid-confidence", type=float, default=0.70)
+    parser.add_argument("--min-lid-confidence", type=float, default=0.85)
     parser.add_argument("--source-path", choices=sorted(SOURCE_FILES), default=SOURCE_PATH)
     parser.add_argument("--source-revision", default=SOURCE_REVISION)
     parser.add_argument("--source-sha256")

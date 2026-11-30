@@ -1,0 +1,9 @@
+{
+  "records": 100,
+  "input_revision": "458035791cec350bbdf32d2e5641f4e1632a03a3",
+  "input_shard": "data/train/klam-00015.jsonl.gz",
+  "skipped_before_cap": {
+    "no_eligible_passage": 1877,
+    "other_source_or_task": 601
+  }
+}

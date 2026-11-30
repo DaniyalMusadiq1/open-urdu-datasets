@@ -20,6 +20,9 @@ FILES = (
     "training/klam-chat/train.jsonl",
     "training/klam-chat/validation.jsonl",
     "training/klam-chat/test.jsonl",
+    "training/klam-examforge/README.md",
+    "training/klam-examforge/manifest.json",
+    "training/klam-examforge/train.jsonl",
 )
 PREFIX = "github-sync"
 BULK_ROOT = Path("datasets/corpora/dakshina-urdu-bulk")

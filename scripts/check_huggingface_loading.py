@@ -54,6 +54,11 @@ def main():
             source = ROOT / "training/klam-chat" / f"{split}.jsonl"
             (chat_dir / source.name).write_bytes(source.read_bytes())
 
+        exam_dir = root / "github-sync/training/klam-examforge"
+        exam_dir.mkdir(parents=True)
+        source = ROOT / "training/klam-examforge/train.jsonl"
+        (exam_dir / source.name).write_bytes(source.read_bytes())
+
         loaded = load_dataset(str(root), "klam", cache_dir=str(root / "cache"))
         assert set(loaded) == {"train", "validation", "test"}
         assert len(loaded["train"]) == 2
@@ -65,6 +70,10 @@ def main():
         chat = load_dataset(str(root), "klam-chat", cache_dir=str(root / "cache"))
         assert set(chat) == {"train", "validation", "test"}
         assert chat["train"][0]["messages"][0]["role"] == "user"
+        exam = load_dataset(str(root), "klam-examforge", cache_dir=str(root / "cache"))
+        assert set(exam) == {"train"}
+        assert len(exam["train"]) == 100
+        assert all(row["original_record_id"] and row["source_locator"] for row in exam["train"])
     print("Klam corpus and chat both load with Arrow using the published dataset card.")
 
 

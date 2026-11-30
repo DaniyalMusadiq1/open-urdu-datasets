@@ -69,6 +69,10 @@ configs:
     path: "github-sync/training/klam-chat/validation.jsonl"
   - split: test
     path: "github-sync/training/klam-chat/test.jsonl"
+- config_name: klam-examforge
+  data_files:
+  - split: train
+    path: "github-sync/training/klam-examforge/train.jsonl"
 ---
 
 # Klam (کلام)
@@ -102,7 +106,7 @@ Klam is a mixed-source corpus for language research and experimentation. For Pak
 
 The November corpus release has **6,022,654 train**, **40,316 validation**, and **15,253 test** records. Sangraha accounts for **4,867,774 of 6,078,223 records (80.1%)**. These are record counts. Published token totals count whitespace-separated units, which depend on spelling and spacing choices and differ from tokenizer counts.
 
-“Verified” in Sangraha source IDs refers to the upstream partition name. Klam’s importer accepted fastText `lid.176` Urdu predictions at confidence **0.70** or above. Arabic quotations, OCR artifacts, boilerplate and mixed-script text can still occur. The upstream CC BY 4.0 declaration does not by itself establish rights for each original webpage or scanned book. Copyright notices and unclear provenance warrant per-item review. Retain source attribution and license metadata. See the [Creative Commons collection guidance](https://creativecommons.org/faq/#if-i-create-a-collection-that-includes-a-work-offered-under-a-cc-license-which-licenses-may-i-choose-for-the-collection) for the distinction between collections and adaptations.
+“Verified” in Sangraha source IDs refers to the upstream partition name. Klam’s importer accepted fastText `lid.176` Urdu predictions at confidence **0.70** or above in the published November corpus. The updated importer defaults to **0.85** and skips PDF-typed records and obvious boilerplate or placeholder text on future builds. Arabic quotations, OCR artifacts, boilerplate and mixed-script text can still occur. The upstream CC BY 4.0 declaration does not by itself establish rights for each original webpage or scanned book. Copyright notices and unclear provenance warrant per-item review. Retain source attribution and license metadata. See the [Creative Commons collection guidance](https://creativecommons.org/faq/#if-i-create-a-collection-that-includes-a-work-offered-under-a-cc-license-which-licenses-may-i-choose-for-the-collection) for the distinction between collections and adaptations.
 
 Klam checks exact normalized text across sources subject to task and label identity. Near-duplicates, partial quotations and overlap between training material and Wikipedia-derived evaluation prompts can remain. Before making an assessment benchmark, audit overlap across releases and splits, including Dakshina and Sangraha web text against Wikipedia. Inspect sentence boundaries, punctuation spacing, mixed digit forms, ZWNJ and diacritics in a derived copy. Keep the original text for provenance.
 
@@ -147,3 +151,7 @@ print(chat["train"][0]["messages"])
 ```
 
 The chat examples are AI-generated and unreviewed. They are intended for small fine-tuning trials. See the [Klam Chat dataset card](github-sync/training/klam-chat/README.md) for split counts, license information, and limitations.
+
+## ExamForge passages
+
+Use `klam-examforge` for the [100-passage Urdu Wikipedia pilot](github-sync/training/klam-examforge/README.md). It preserves attribution and uses screened, punctuation-normalized excerpts with original record IDs. The full `klam` configuration remains available for reproducibility.
