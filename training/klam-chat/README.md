@@ -4,7 +4,7 @@ A starter supervised fine-tuning dataset for Urdu-script and Roman Urdu assistan
 
 | Split | Urdu script | Roman Urdu |
 | --- | ---: | ---: |
-| Train | 49 | 49 |
+| Train | 65 | 65 |
 | Validation | 3 | 3 |
 | Test | 3 | 3 |
 
@@ -29,7 +29,7 @@ print(roman_urdu[0]["messages"])
 
 Feed `messages` into your instruction model's chat template. Use train for fitting, validation for tuning, and test for a final check. Run `python scripts/validate_klam_chat.py` from a checkout with the project's Python dependencies installed.
 
-The 110 rows are suitable for testing an SFT pipeline. A chatbot training release still needs broader task coverage, more multi-turn conversations, native-speaker review of both scripts, and a larger independent evaluation set.
+The 142 rows are suitable for testing an SFT pipeline. A chatbot training release still needs broader task coverage, more multi-turn conversations, native-speaker review of both scripts, and a larger independent evaluation set.
 
 ## Export source-backed transliteration examples
 
