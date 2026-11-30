@@ -69,10 +69,6 @@ configs:
     path: "github-sync/training/klam-chat/validation.jsonl"
   - split: test
     path: "github-sync/training/klam-chat/test.jsonl"
-- config_name: klam-examforge
-  data_files:
-  - split: train
-    path: "github-sync/training/klam-examforge/train.jsonl"
 ---
 
 # Klam (کلام)
@@ -151,7 +147,3 @@ print(chat["train"][0]["messages"])
 ```
 
 The chat examples are AI-generated and unreviewed. They are intended for small fine-tuning trials. See the [Klam Chat dataset card](github-sync/training/klam-chat/README.md) for split counts, license information, and limitations.
-
-## ExamForge passages
-
-Use `klam-examforge` for the [100-passage Urdu Wikipedia pilot](github-sync/training/klam-examforge/README.md). It preserves attribution and uses screened, punctuation-normalized excerpts with original record IDs. The full `klam` configuration remains available for reproducibility.

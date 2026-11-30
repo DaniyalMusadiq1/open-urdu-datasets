@@ -20,9 +20,6 @@ FILES = (
     "training/klam-chat/train.jsonl",
     "training/klam-chat/validation.jsonl",
     "training/klam-chat/test.jsonl",
-    "training/klam-examforge/README.md",
-    "training/klam-examforge/manifest.json",
-    "training/klam-examforge/train.jsonl",
 )
 PREFIX = "github-sync"
 BULK_ROOT = Path("datasets/corpora/dakshina-urdu-bulk")
@@ -50,7 +47,7 @@ def main():
     sha = os.environ.get("GITHUB_SHA")
     if not token or not sha or len(sha) != 40:
         raise SystemExit("HF_TOKEN and a full GITHUB_SHA are required")
-    from huggingface_hub import CommitOperationAdd, HfApi
+    from huggingface_hub import CommitOperationAdd, CommitOperationDelete, HfApi
 
     operations = []
     entries = []
@@ -162,6 +159,14 @@ def main():
     parent = api.repo_info(repo_id=repo_id, repo_type="dataset").sha
     if not parent:
         raise RuntimeError("Could not determine the current Hugging Face revision")
+    retired_paths = {
+        f"{PREFIX}/training/klam-examforge/{name}"
+        for name in ("README.md", "manifest.json", "train.jsonl")
+    }
+    hosted = set(api.list_repo_files(repo_id=repo_id, repo_type="dataset", revision=parent))
+    operations.extend(
+        CommitOperationDelete(path_in_repo=path) for path in sorted(retired_paths & hosted)
+    )
     result = api.create_commit(repo_id=repo_id, repo_type="dataset",
                                operations=operations, parent_commit=parent,
                                commit_message=f"Sync GitHub metadata {sha[:12]}")
