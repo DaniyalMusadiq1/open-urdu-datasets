@@ -6,7 +6,7 @@ import tarfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from build_klam_release import canonical
+from build_klam_release import canonical, dakshina_revision_url
 from import_dakshina_bulk import ARCHIVE_SHA256, PREFIX
 
 from urdu_data.bulk import flags
@@ -26,7 +26,7 @@ def prepare(archive, output):
             revisions = {}
             for line in urls:
                 page, _revision, _url, revision_url = line.decode("utf-8").rstrip("\r\n").split("\t")
-                revisions[page] = revision_url.replace("http://", "https://", 1)
+                revisions[page] = dakshina_revision_url(revision_url)
 
         locators = defaultdict(set)
         member = wiki + "ur.wiki-filt.valid.text.sorted.tsv.gz"

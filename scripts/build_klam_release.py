@@ -8,6 +8,7 @@ import os
 import shutil
 import sqlite3
 import unicodedata
+from html import unescape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -84,6 +85,11 @@ def script_for(text):
     if arabic and latin:
         return "Mixed"
     return "Arabic" if arabic else "Latin"
+
+
+def dakshina_revision_url(url):
+    """Decode legacy Dakshina revision query separators."""
+    return unescape(url).replace("&amp%3Boldid=", "&oldid=").replace("http://", "https://", 1)
 
 
 def normalize_row(row, source_id, source, *, source_record_id=None,
@@ -172,6 +178,7 @@ def adapt_source_row(source_id, row, source):
     if source_id == "dakshina-urdu-sentence-pairs":
         return normalize_row(
             row, source_id, source, task="transliteration_pair", label="sentence",
+            source_locator=dakshina_revision_url(row.get("source_locator") or ""),
             paired_text=row["paired_text"], paired_script=script_for(row["paired_text"]))
     if source_id == "dakshina-urdu-bulk":
         details = row.get("source") or {}

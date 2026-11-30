@@ -6,7 +6,7 @@ The release is built from pinned Dakshina native text, word-level transliteratio
 
 ## Chatbot fine-tuning
 
-The [Klam Chat starter set](training/klam-chat/README.md) provides Urdu-script and Roman Urdu `messages` examples for testing supervised fine-tuning workflows. Its card includes loading instructions, split counts, and review status.
+The [Klam Chat starter set](training/klam-chat/README.md) contains labeled, unreviewed synthetic Urdu-script and Roman Urdu `messages` examples for testing supervised fine-tuning workflows. It is published separately from the source-text corpus as `klam-chat`. Its card includes loading instructions, split counts, and review status.
 
 ## Dataset contents
 
@@ -36,6 +36,7 @@ from datasets import load_dataset
 
 data = load_dataset(
     "Daniyal643/open-urdu-datasets",
+    "klam",
     split="train",
     streaming=True,
 )

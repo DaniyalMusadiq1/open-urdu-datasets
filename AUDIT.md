@@ -2,6 +2,8 @@
 
 Audit date: 2026-11-19
 
+This is a historical audit. For current release counts, see the [published manifest](https://huggingface.co/datasets/Daniyal643/open-urdu-datasets/blob/main/klam-original/manifest.json).
+
 This audit separates the last published counts from the next full pinned rebuild. Counts from source cards or historical manifests are not Klam release counts.
 
 ## Published snapshot before the current rebuild
@@ -16,8 +18,8 @@ A historical full Dakshina import manifest reports 622,805 retained rows, includ
 |---|---|---|
 | 5M Nastaliq pretraining records | Published sources total 2.22M records across scripts and tasks; expanded 27-shard build is pending | Not yet established as 5M Klam pretraining records |
 | 2M Roman Urdu pretraining documents | 27,106 hosted UCI Roman Urdu records are sentiment data, not pretraining text; Dakshina adds linked transliteration pairs, not standalone Roman documents | Not met |
-| 200k Nastaliq SFT pairs | No cleared Klam SFT split | Not met; no synthetic rows are being generated |
-| 100k Roman Urdu SFT pairs | No cleared Klam Roman SFT split | Not met; no synthetic rows are being generated |
+| 200k Nastaliq SFT pairs | No cleared Klam SFT split | Not met in this corpus audit; see the separate Klam Chat starter |
+| 100k Roman Urdu SFT pairs | No cleared Klam Roman SFT split | Not met in this corpus audit; see the separate Klam Chat starter |
 | 500k parallel pairs | Historical full Dakshina import reports 127,201 pairs before Klam cross-source deduplication | Below target; exact rebuilt count pending |
 | 5,000 held-out evaluation rows | Dakshina source validation/test rows are retained in separate Klam splits; no Klam eval suite exists | Not met |
 | Per-record source and license | Klam rows carry source ID/version, locator, license, evidence, attribution, and review status | Implemented; new validator checks these fields |
@@ -33,7 +35,7 @@ A historical full Dakshina import manifest reports 622,805 retained rows, includ
 - Makhzan raw text stays excluded because its repository does not grant permission to republish those files.
 - Aya remains a candidate until the exact Urdu subset and its component provenance are audited.
 - News/social scraping and private messages are excluded. Public availability is not a license.
-- GPT-generated instructions, translations, and evaluation records are not being added. No AI-written text is represented as human-authored or human-verified.
+- The `klam` corpus excludes project-generated synthetic conversations. The separate `klam-chat` configuration includes labeled synthetic, unreviewed examples.
 - Roman-Urdu-Parl-split is a promising large parallel source, but its third-party card's Apache declaration and underlying source-rights chain need review before intake. It is not counted in Klam.
 
 Klam is not ready for v1.0 under the brief's release gates. Do not claim the targets, near-dedup coverage, SFT coverage, or native verification until the generated release manifest and reviewer evidence support them.

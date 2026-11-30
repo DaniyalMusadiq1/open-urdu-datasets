@@ -123,6 +123,7 @@ from datasets import load_dataset
 
 data = load_dataset(
     "Daniyal643/open-urdu-datasets",
+    "klam",
     split="train",
     streaming=True,
 )
@@ -137,7 +138,7 @@ See the [quick start](https://github.com/DaniyalMusadiq1/open-urdu-datasets/blob
 
 ## Load Klam Chat
 
-Select the `klam-chat` configuration for Urdu-script and Roman Urdu supervised fine-tuning examples. It provides separate train, validation, and test splits. Each row has a `messages` array with alternating `user` and `assistant` turns. The `script` field uses `Arab` for Urdu script and `Latn` for Roman Urdu.
+The source-text `klam` configuration excludes project-generated synthetic conversations. Select the separate `klam-chat` configuration for Urdu-script and Roman Urdu supervised fine-tuning examples. It provides separate train, validation, and test splits. Each row has a `messages` array with alternating `user` and `assistant` turns. The `script` field uses `Arab` for Urdu script and `Latn` for Roman Urdu.
 
 ```python
 from datasets import load_dataset

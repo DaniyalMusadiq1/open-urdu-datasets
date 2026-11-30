@@ -1,6 +1,6 @@
 # Klam build plan
 
-Klam is one user-facing dataset. The build keeps source IDs, versions, licenses, attribution, and review status on each record. The targets in the uploaded brief are goals, not achieved counts.
+This plan covers the source-text `klam` corpus. The separate `klam-chat` configuration contains labeled, unreviewed synthetic examples and has its own [generation guide](training/klam-chat/GENERATION.md). The build keeps source IDs, versions, licenses, attribution, and review status on each record. The targets in the uploaded brief are goals, not achieved counts.
 
 ## Stages
 
@@ -25,7 +25,7 @@ Klam is one user-facing dataset. The build keeps source IDs, versions, licenses,
 
 ## Counts and release gates
 
-The last published corpus snapshot is 2,217,970 records / 1,006,902,795 whitespace-delimited tokens. It is not the next Klam count. The in-progress expanded build may change this total; Klam's final manifest is authoritative. Record counts from source cards, historical manifests, or upstream token estimates are not added to the published Klam count.
+The historical baseline was 2,217,970 records / 1,006,902,795 whitespace-delimited tokens. It is not the next Klam count. The published release manifest is authoritative for current counts. Record counts from source cards, historical manifests, or upstream token estimates are not added to the published Klam count.
 
 Still open: 2M Roman Urdu pretraining docs, 200k Nastaliq SFT pairs, 100k Roman Urdu SFT pairs, 500k parallel pairs, a 5k held-out eval suite, MinHash near-deduplication, all required quality filters, and 10k native-speaker-verified rows. No record becomes human-verified without reviewer evidence.
 
